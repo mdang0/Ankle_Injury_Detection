@@ -1,7 +1,7 @@
 {
     "version":            "1.3",
     "project_name":       "projectx",
-    "project_version":    "d8c3d8f-dirty",
+    "project_version":    "3a083b1-dirty",
     "project_path":       "C:/dev/ProjectX",
     "idf_path":           "C:/esp/v6.0.2/esp-idf",
     "build_dir":          "C:/dev/ProjectX/build",
