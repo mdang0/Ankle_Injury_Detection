@@ -1,13 +1,13 @@
 # Target labels
  bootloader
 # Source files and their labels
-C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/CMakeFiles/bootloader
-C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/CMakeFiles/bootloader.rule
-C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/CMakeFiles/bootloader-complete.rule
-C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
-C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
-C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
-C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
-C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
-C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
-C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule
+C:/dev/ProjectX/build/CMakeFiles/bootloader
+C:/dev/ProjectX/build/CMakeFiles/bootloader.rule
+C:/dev/ProjectX/build/CMakeFiles/bootloader-complete.rule
+C:/dev/ProjectX/build/bootloader-prefix/src/bootloader-stamp/bootloader-build.rule
+C:/dev/ProjectX/build/bootloader-prefix/src/bootloader-stamp/bootloader-configure.rule
+C:/dev/ProjectX/build/bootloader-prefix/src/bootloader-stamp/bootloader-download.rule
+C:/dev/ProjectX/build/bootloader-prefix/src/bootloader-stamp/bootloader-install.rule
+C:/dev/ProjectX/build/bootloader-prefix/src/bootloader-stamp/bootloader-mkdir.rule
+C:/dev/ProjectX/build/bootloader-prefix/src/bootloader-stamp/bootloader-patch.rule
+C:/dev/ProjectX/build/bootloader-prefix/src/bootloader-stamp/bootloader-update.rule

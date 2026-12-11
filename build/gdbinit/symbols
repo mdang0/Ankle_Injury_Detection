@@ -18,8 +18,8 @@ end
 
 # Load bootloader symbols
 set confirm off
-    add-symbol-file C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/bootloader/bootloader.elf
+    add-symbol-file C:/dev/ProjectX/build/bootloader/bootloader.elf
 set confirm on
 
 # Load application symbols
-file C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/projectx.elf
+file C:/dev/ProjectX/build/projectx.elf

@@ -1,2 +1,2 @@
-source C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/bootloader/gdbinit/symbols
-source C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/bootloader/gdbinit/connect
+source C:/dev/ProjectX/build/bootloader/gdbinit/symbols
+source C:/dev/ProjectX/build/bootloader/gdbinit/connect

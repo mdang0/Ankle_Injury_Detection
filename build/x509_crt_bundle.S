@@ -1,4 +1,4 @@
-/* * Data converted from C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/esp-idf/mbedtls/x509_crt_bundle
+/* * Data converted from C:/dev/ProjectX/build/esp-idf/mbedtls/x509_crt_bundle
  */
 .data
 #if !defined (__APPLE__) && !defined (__linux__)

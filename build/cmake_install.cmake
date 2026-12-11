@@ -1,4 +1,4 @@
-# Install script for directory: C:/Users/mitch/OneDrive/Desktop/CMU/projectx
+# Install script for directory: C:/dev/ProjectX
 
 # Set the install prefix
 if(NOT DEFINED CMAKE_INSTALL_PREFIX)
@@ -39,13 +39,13 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/esp-idf/cmake_install.cmake")
+  include("C:/dev/ProjectX/build/esp-idf/cmake_install.cmake")
 endif()
 
 string(REPLACE ";" "\n" CMAKE_INSTALL_MANIFEST_CONTENT
        "${CMAKE_INSTALL_MANIFEST_FILES}")
 if(CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/install_local_manifest.txt"
+  file(WRITE "C:/dev/ProjectX/build/install_local_manifest.txt"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()
 if(CMAKE_INSTALL_COMPONENT)
@@ -61,6 +61,6 @@ else()
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
-  file(WRITE "C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/${CMAKE_INSTALL_MANIFEST}"
+  file(WRITE "C:/dev/ProjectX/build/${CMAKE_INSTALL_MANIFEST}"
      "${CMAKE_INSTALL_MANIFEST_CONTENT}")
 endif()

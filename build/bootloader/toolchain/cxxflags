@@ -1,4 +1,4 @@
-"-specs=C:/Users/mitch/OneDrive/Desktop/CMU/projectx/build/bootloader/specs/picolibc.specs"
+"-specs=C:/dev/ProjectX/build/bootloader/specs/picolibc.specs"
 -Wno-frame-address
 -mlongcalls
 -fno-builtin-memcpy
