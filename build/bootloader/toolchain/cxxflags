@@ -1,4 +1,4 @@
-"-specs=C:/dev/ProjectX/build/bootloader/specs/picolibc.specs"
+"-specs=C:/dev/Ankle_Injury_Detection/build/bootloader/specs/picolibc.specs"
 -mlongcalls
 -fno-builtin-memcpy
 -fno-builtin-memset

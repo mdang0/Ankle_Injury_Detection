@@ -202,4 +202,9 @@ $<TARGET_FILE:__idf_esp_driver_sdspi>
 $<TARGET_FILE:idf::perfmon>
 $<TARGET_FILE:idf::rt>
 $<TARGET_FILE:idf::spiffs>
+$<TARGET_FILE:idf::esp-idf-lib__i2cdev>
+$<TARGET_FILE:__idf_driver>
+$<TARGET_FILE:idf::esp-idf-lib__mpu6050>
+$<TARGET_FILE:__idf_esp-idf-lib__i2cdev>
 $<TARGET_FILE:idf::main>
+$<TARGET_FILE:__idf_esp-idf-lib__mpu6050>

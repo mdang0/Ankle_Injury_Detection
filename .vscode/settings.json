@@ -4,7 +4,7 @@
     "clangd.arguments": [
       "--background-index",
       "--query-driver=**",
-      "--compile-commands-dir=c:\\dev\\ProjectX\\build"
+      "--compile-commands-dir=c:\\dev\\Ankle_Injury_Detection\\build"
     ],
     "idf.openOcdConfigs": [
       "board/esp32s3-builtin.cfg"

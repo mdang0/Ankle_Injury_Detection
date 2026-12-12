@@ -2,10 +2,8 @@
     "configurations": [
         {
             "name": "ESP-IDF",
-            "compilerPath": "C:/Program Files/Microsoft Visual Studio/18/Insiders/VC/Tools/MSVC/14.51.36231/bin/Hostx64/x64/cl.exe",
-            "compileCommands": [
-                "c:\\dev\\ProjectX\\build\\compile_commands.json"
-            ],
+            "compilerPath": "C:/Espressif/tools/xtensa-esp-elf/esp-15.2.0_20251204/xtensa-esp-elf/bin/xtensa-esp32-elf-gcc.exe",
+            "compileCommands": "c:\\dev\\Ankle_Injury_Detection\\build\\compile_commands.json",
             "intelliSenseMode": "gcc-x86",
             "includePath": [
                 "${workspaceFolder}/**"

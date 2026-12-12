@@ -1,2 +1,2 @@
-source C:/dev/ProjectX/build/gdbinit/symbols
-source C:/dev/ProjectX/build/gdbinit/connect
+source C:/dev/Ankle_Injury_Detection/build/gdbinit/symbols
+source C:/dev/Ankle_Injury_Detection/build/gdbinit/connect

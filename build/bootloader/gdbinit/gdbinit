@@ -1,2 +1,2 @@
-source C:/dev/ProjectX/build/bootloader/gdbinit/symbols
-source C:/dev/ProjectX/build/bootloader/gdbinit/connect
+source C:/dev/Ankle_Injury_Detection/build/bootloader/gdbinit/symbols
+source C:/dev/Ankle_Injury_Detection/build/bootloader/gdbinit/connect

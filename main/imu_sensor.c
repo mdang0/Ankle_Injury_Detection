@@ -3,7 +3,6 @@
 #include "imu_sensor.h"
 #include <stdlib.h>
 #include <stdio.h>
-
 #include <string.h>
 
 
@@ -26,6 +25,9 @@ void imu_sensor_destroy(imu *sensor){
 };
 
 float imu_sensor_read(imu *sensor) {
-    sensor->data += 0.5;
     return sensor->data;
 };
+
+void imu_sensor_update(imu *sensor) {
+    //refresh or retrieve data each SCLK rising edge
+}

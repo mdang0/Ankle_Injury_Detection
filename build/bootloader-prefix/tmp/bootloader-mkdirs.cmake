@@ -10,18 +10,18 @@ if(NOT EXISTS "C:/esp/v6.0.2/esp-idf/components/bootloader/subproject")
   file(MAKE_DIRECTORY "C:/esp/v6.0.2/esp-idf/components/bootloader/subproject")
 endif()
 file(MAKE_DIRECTORY
-  "C:/dev/ProjectX/build/bootloader"
-  "C:/dev/ProjectX/build/bootloader-prefix"
-  "C:/dev/ProjectX/build/bootloader-prefix/tmp"
-  "C:/dev/ProjectX/build/bootloader-prefix/src/bootloader-stamp"
-  "C:/dev/ProjectX/build/bootloader-prefix/src"
-  "C:/dev/ProjectX/build/bootloader-prefix/src/bootloader-stamp"
+  "C:/dev/Ankle_Injury_Detection/build/bootloader"
+  "C:/dev/Ankle_Injury_Detection/build/bootloader-prefix"
+  "C:/dev/Ankle_Injury_Detection/build/bootloader-prefix/tmp"
+  "C:/dev/Ankle_Injury_Detection/build/bootloader-prefix/src/bootloader-stamp"
+  "C:/dev/Ankle_Injury_Detection/build/bootloader-prefix/src"
+  "C:/dev/Ankle_Injury_Detection/build/bootloader-prefix/src/bootloader-stamp"
 )
 
 set(configSubDirs )
 foreach(subDir IN LISTS configSubDirs)
-    file(MAKE_DIRECTORY "C:/dev/ProjectX/build/bootloader-prefix/src/bootloader-stamp/${subDir}")
+    file(MAKE_DIRECTORY "C:/dev/Ankle_Injury_Detection/build/bootloader-prefix/src/bootloader-stamp/${subDir}")
 endforeach()
 if(cfgdir)
-  file(MAKE_DIRECTORY "C:/dev/ProjectX/build/bootloader-prefix/src/bootloader-stamp${cfgdir}") # cfgdir has leading slash
+  file(MAKE_DIRECTORY "C:/dev/Ankle_Injury_Detection/build/bootloader-prefix/src/bootloader-stamp${cfgdir}") # cfgdir has leading slash
 endif()
