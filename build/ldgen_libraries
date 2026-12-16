@@ -196,8 +196,8 @@ C:/dev/Ankle_Injury_Detection/build/esp-idf/perfmon/libperfmon.a
 C:/dev/Ankle_Injury_Detection/build/esp-idf/rt/librt.a
 C:/dev/Ankle_Injury_Detection/build/esp-idf/spiffs/libspiffs.a
 C:/dev/Ankle_Injury_Detection/build/esp-idf/imu_sensor/libimu_sensor.a
-C:/dev/Ankle_Injury_Detection/build/esp-idf/driver/libdriver.a
 C:/dev/Ankle_Injury_Detection/build/esp-idf/lock_actuator/liblock_actuator.a
+C:/dev/Ankle_Injury_Detection/build/esp-idf/driver/libdriver.a
 C:/dev/Ankle_Injury_Detection/build/esp-idf/esp-idf-lib__i2cdev/libesp-idf-lib__i2cdev.a
 C:/dev/Ankle_Injury_Detection/build/esp-idf/esp-idf-lib__mpu6050/libesp-idf-lib__mpu6050.a
 C:/dev/Ankle_Injury_Detection/build/esp-idf/esp-idf-lib__i2cdev/libesp-idf-lib__i2cdev.a
