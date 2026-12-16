@@ -1,15 +1,18 @@
+#include <stdio.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include <stdio.h>
-#include <imu_sensor.h>
-
+#include "driver/i2c_master.h"
+#include "esp_log.h"
+#include "driver/gpio.h"
+#include "imu_sensor.h"
 #define BUFFER_SIZE = 256
 
 
 void app_main() {
-  imu* sensor = imu_sensor_create();
-  imu_sensor_update(sensor);
-  float num = imu_sensor_read(sensor);
+  imu* foot_imu = imu_sensor_create(GPIO_NUM_21);
+  imu* ankle_imu = imu_sensor_create(GPIO_NUM_22);
+  imu_sensor_update(foot_imu);
+  float num = imu_sensor_read(foot_imu);
   printf("%f\n", num);
   printf("VUILS TEST 2!\n");
   while (true) {

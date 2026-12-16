@@ -1,0 +1,2 @@
+source C:/dev/Ankle_Injury_Detection/build/bootloader/gdbinit/symbols
+source C:/dev/Ankle_Injury_Detection/build/bootloader/gdbinit/connect

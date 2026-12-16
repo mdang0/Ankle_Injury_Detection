@@ -719,6 +719,16 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
+  include("C:/dev/Ankle_Injury_Detection/build/esp-idf/imu_sensor/cmake_install.cmake")
+endif()
+
+if(NOT CMAKE_INSTALL_LOCAL_ONLY)
+  # Include the install script for the subdirectory.
+  include("C:/dev/Ankle_Injury_Detection/build/esp-idf/lock_actuator/cmake_install.cmake")
+endif()
+
+if(NOT CMAKE_INSTALL_LOCAL_ONLY)
+  # Include the install script for the subdirectory.
   include("C:/dev/Ankle_Injury_Detection/build/esp-idf/esp-idf-lib__i2cdev/cmake_install.cmake")
 endif()
 
