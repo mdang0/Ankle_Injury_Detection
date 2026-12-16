@@ -8,7 +8,7 @@
 #include "driver/spi_master.h"
 #include "esp_check.h"
 
-//define actual structures in header
+//define actual structures in headers
 struct IMUSensor{
     float data;
     gpio_num_t cs_pin;
