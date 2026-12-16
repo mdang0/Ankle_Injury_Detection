@@ -25,5 +25,5 @@ direct_dependencies:
 - esp-idf-lib/mpu6050
 - idf
 manifest_hash: 555befbc35f7160bcfad0b8961e2bbca4bfb6b90242eecc7749fe036d221aa41
-target: esp32s3
+target: esp32
 version: 3.0.0

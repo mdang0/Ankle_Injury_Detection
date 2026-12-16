@@ -7,9 +7,10 @@
 
 
 //define actual structures in header
-struct IMUSensor {
+struct IMUSensor{
     float data;
 
+  
 };
 
 imu* imu_sensor_create(void){
@@ -30,4 +31,5 @@ float imu_sensor_read(imu *sensor) {
 
 void imu_sensor_update(imu *sensor) {
     //refresh or retrieve data each SCLK rising edge
+    sensor->data += 0.5;
 }
