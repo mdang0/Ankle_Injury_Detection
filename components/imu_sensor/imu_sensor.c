@@ -7,6 +7,8 @@
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
 #include "esp_check.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 #define CHIP_ID 0x00
 #define REG_DATA_START 0x0C
@@ -101,6 +103,7 @@ imu* imu_sensor_create(int spi_host, int cs_pin){
 
 
 //free memory to prevent leaks and undefined behavior
+// Remove sensor from bus -> free 
 esp_err_t imu_sensor_destroy(imu *sensor){
     if (sensor == NULL) return ESP_OK; //safe and free(NULL)
 

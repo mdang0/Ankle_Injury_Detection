@@ -1,7 +1,7 @@
 {
     "version":            "1.3",
     "project_name":       "Ankle_Injury_Detection",
-    "project_version":    "b2d1d5b-dirty",
+    "project_version":    "fbe98d7-dirty",
     "project_path":       "C:/dev/Ankle_Injury_Detection",
     "idf_path":           "C:/esp/v6.0.2/esp-idf",
     "build_dir":          "C:/dev/Ankle_Injury_Detection/build",

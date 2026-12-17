@@ -10,14 +10,19 @@
 
 
 void app_main() {
-  imu* foot_imu = imu_sensor_create(SPI1_HOST, GPIO_NUM_21);
-  imu* ankle_imu = imu_sensor_create(SPI2_HOST, GPIO_NUM_22);
-  imu_sensor_update(foot_imu);
-  float num = imu_sensor_read(foot_imu);
-  printf("%f\n", num);
-  printf("VUILS TEST 2!\n");
+  imu* foot_imu = imu_sensor_create(SPI2_HOST, 21); 
+  imu* ankle_imu = imu_sensor_create(SPI2_HOST, 22);
+  if (foot_imu == NULL) return;
+
+  imu_data_t data = {0};
+  
   while (true) {
-    vTaskDelay(1000 / portTICK_PERIOD_MS);
+    if (imu_sensor_read(foot_imu, &data) == ESP_OK) {
+      printf("Gyro X: %.2f | Accel X: %.2f\n", data.gyro.x, data.accel.x);
+    }
+  
+ 
+  vTaskDelay(pdMS_TO_TICKS(10));
   }
 }
 
