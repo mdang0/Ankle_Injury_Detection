@@ -1734,3 +1734,5 @@
 693	871	8193491781567559	C:/dev/Ankle_Injury_Detection/build/CMakeFiles/bootloader-complete	2c3cef5f1ca285b
 693	871	8193491781567559	C:/dev/Ankle_Injury_Detection/build/bootloader-prefix/src/bootloader-stamp/bootloader-done	2c3cef5f1ca285b
 871	6806	8193491781726680	CMakeFiles/flash.util	36267cb0a7a4442c
+103	83914002	8192672661080422	CMakeFiles/confserver	9917cdbc2caded3a
+103	83914002	8192672661080422	C:/dev/Ankle_Injury_Detection/build/CMakeFiles/confserver	9917cdbc2caded3a
