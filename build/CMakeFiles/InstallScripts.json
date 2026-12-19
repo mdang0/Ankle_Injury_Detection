@@ -161,6 +161,7 @@
 		"C:/dev/Ankle_Injury_Detection/build/esp-idf/spiffs/cmake_install.cmake",
 		"C:/dev/Ankle_Injury_Detection/build/esp-idf/ulp/cmake_install.cmake",
 		"C:/dev/Ankle_Injury_Detection/build/esp-idf/imu_sensor/cmake_install.cmake",
+		"C:/dev/Ankle_Injury_Detection/build/esp-idf/kinematics/cmake_install.cmake",
 		"C:/dev/Ankle_Injury_Detection/build/esp-idf/lock_actuator/cmake_install.cmake",
 		"C:/dev/Ankle_Injury_Detection/build/esp-idf/esp-idf-lib__i2cdev/cmake_install.cmake",
 		"C:/dev/Ankle_Injury_Detection/build/esp-idf/esp-idf-lib__mpu6050/cmake_install.cmake",

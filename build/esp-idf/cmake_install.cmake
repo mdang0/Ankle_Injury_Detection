@@ -724,6 +724,11 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
+  include("C:/dev/Ankle_Injury_Detection/build/esp-idf/kinematics/cmake_install.cmake")
+endif()
+
+if(NOT CMAKE_INSTALL_LOCAL_ONLY)
+  # Include the install script for the subdirectory.
   include("C:/dev/Ankle_Injury_Detection/build/esp-idf/lock_actuator/cmake_install.cmake")
 endif()
 

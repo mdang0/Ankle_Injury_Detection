@@ -1,4 +1,4 @@
-//IMU_SENSOR.H
+//IMU_SENSOR.C
 
 #include "imu_sensor.h"
 #include <stdlib.h>
@@ -15,7 +15,7 @@
 #define SPI_READ_BIT 0x80
 #define REG_CMD 0x7E
 #define REG_SPI_WAKE 0x7F //dummy read switch I2C to SPI
-#define REG_IF_CONF 0x6B
+
 
 #define CHIP_ID_VAL 0xD1
 #define CMD_ACC_NORMAL 0x11 //value
@@ -28,18 +28,21 @@ struct imu_dev_t{
     spi_device_handle_t spi; 
     float gyro_scale;
     float accel_scale;
+    uint8_t zeroed_measure;
 };
 
 // read a specific reg from data register
 static esp_err_t read_reg(spi_device_handle_t spi, uint8_t reg, uint8_t *val) {
-    uint8_t tx[2]= { reg | SPI_READ_BIT, 0x00};
+    uint8_t tx[2]= { (uint8_t)(reg | SPI_READ_BIT), 0x00};
     uint8_t rx[2] = { 0 };
+    
     spi_transaction_t t = {
         .length = 16,
         .tx_buffer = tx,
         .rx_buffer = rx,
     };
     ESP_RETURN_ON_ERROR(spi_device_polling_transmit(spi, &t), "imu", "Reg read failed");
+    ESP_LOGI("imu", "reg=0x%02X | tx=[0x%02X, 0x%02X] -> rx=[0x%02X, 0x%02X]", reg, tx[0], tx[1], rx[0], rx[1]);
     *val = rx[1];
     return ESP_OK;
 }
@@ -53,7 +56,7 @@ static esp_err_t write_reg(spi_device_handle_t spi, uint8_t reg, uint8_t val) {
     return spi_device_polling_transmit(spi, &t);
 } 
 
-imu* imu_sensor_create(int spi_host, int cs_pin){
+imu *imu_sensor_create(int cs_pin){
     imu *sensor = calloc(1, sizeof(imu));
     if (sensor == NULL) {
         ESP_LOGE("IMU", "OUT OF MEMORY");
@@ -65,16 +68,31 @@ imu* imu_sensor_create(int spi_host, int cs_pin){
     
     //initialize spi interface associated with one sensor
     spi_device_interface_config_t dev_cfg = {
-        .clock_speed_hz = 10 * 1000 * 1000, //10MHz
+        .clock_speed_hz = 1 * 1000 * 1000, //10MHz
         .mode = 3, //SCLK idles high and sampled on rising edge
         .spics_io_num = sensor -> cs_pin, //Chip select pin (only one pulled LOW others HIGH)
         .queue_size = 1, //one packet per send
     };
-
+    
+    spi_bus_config_t bus_cfg = {
+        .miso_io_num = 19,
+        .mosi_io_num = 23,
+        .sclk_io_num = 18,
+        .quadwp_io_num = -1,
+        .quadhd_io_num = -1,
+    };
+    
+    esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_DISABLED); //esp32 transfer larger chunks of data in background 
+    if (err_init != ESP_OK) {
+        ESP_LOGE("IMU", "spi_bus_add_device failed %s", esp_err_to_name(err_init));
+        free(sensor);
+        return NULL;
+    };
+    //gpio_pullup_en(GPIO_NUM_19); ///debug
     //log errors specific to that peripheral so that multiple errors across different peripherals don't collide
-    esp_err_t err = spi_bus_add_device((spi_host_device_t)spi_host, &dev_cfg, &sensor->spi);
-    if (err != ESP_OK) {
-        ESP_LOGE("IMU", "spi_bus_add_device failed %s", esp_err_to_name(err));
+    esp_err_t err_add = spi_bus_add_device(SPI3_HOST, &dev_cfg, &sensor->spi);
+    if (err_add != ESP_OK) {
+        ESP_LOGE("IMU", "spi_bus_add_device failed %s", esp_err_to_name(err_add));
         free(sensor);
         return NULL;
     };
@@ -82,11 +100,12 @@ imu* imu_sensor_create(int spi_host, int cs_pin){
     // Create dummy read of 0x7F switch from I2C to SPI
     uint8_t dummy = 0;
     read_reg(sensor->spi, REG_SPI_WAKE, &dummy);
+    vTaskDelay(pdMS_TO_TICKS(10));   
 
     // Verify chip id (0xD1)
     uint8_t chip_id = 0;
-    if (read_reg(sensor->spi, REG_SPI_WAKE, &chip_id) != ESP_OK || chip_id != CHIP_ID_VAL) {
-        ESP_LOGE("imu", "unexpected BMI160 chip id, (EXP 0xD1)", chip_id);
+    if (read_reg(sensor->spi, CHIP_ID, &chip_id) != ESP_OK || chip_id != CHIP_ID_VAL) {
+        ESP_LOGE("imu", "unexpected BMI160 chip id: 0x%02X (EXP 0xD1)", chip_id);
         spi_bus_remove_device(sensor->spi);
         free(sensor);
         return NULL;
@@ -98,6 +117,7 @@ imu* imu_sensor_create(int spi_host, int cs_pin){
     write_reg(sensor->spi, REG_CMD, CMD_GYR_NORMAL);
     vTaskDelay(pdMS_TO_TICKS(85)); //gyro startup ~80ms
 
+    sensor->zeroed_measure = 0;
     return sensor;
 };
 
@@ -115,7 +135,7 @@ esp_err_t imu_sensor_destroy(imu *sensor){
     return ESP_OK;
 };
 
-esp_err_t imu_sensor_read(imu *sensor, imu_data_t *out_data) {
+esp_err_t imu_sensor_read(imu* sensor, imu_data_t *out_data) {
     ESP_RETURN_ON_FALSE(sensor != NULL && out_data != NULL, ESP_ERR_INVALID_ARG, "imu", "invalid argument");
     
     // 1 address byte (0x0C | 0x80 = 0x8C) + 12 data bytes (6 gyro, 6 acc)

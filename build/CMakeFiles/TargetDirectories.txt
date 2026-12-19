@@ -1118,6 +1118,12 @@ C:/dev/Ankle_Injury_Detection/build/esp-idf/imu_sensor/CMakeFiles/list_install_c
 C:/dev/Ankle_Injury_Detection/build/esp-idf/imu_sensor/CMakeFiles/install.dir
 C:/dev/Ankle_Injury_Detection/build/esp-idf/imu_sensor/CMakeFiles/install/local.dir
 C:/dev/Ankle_Injury_Detection/build/esp-idf/imu_sensor/CMakeFiles/install/strip.dir
+C:/dev/Ankle_Injury_Detection/build/esp-idf/kinematics/CMakeFiles/edit_cache.dir
+C:/dev/Ankle_Injury_Detection/build/esp-idf/kinematics/CMakeFiles/rebuild_cache.dir
+C:/dev/Ankle_Injury_Detection/build/esp-idf/kinematics/CMakeFiles/list_install_components.dir
+C:/dev/Ankle_Injury_Detection/build/esp-idf/kinematics/CMakeFiles/install.dir
+C:/dev/Ankle_Injury_Detection/build/esp-idf/kinematics/CMakeFiles/install/local.dir
+C:/dev/Ankle_Injury_Detection/build/esp-idf/kinematics/CMakeFiles/install/strip.dir
 C:/dev/Ankle_Injury_Detection/build/esp-idf/lock_actuator/CMakeFiles/__idf_lock_actuator.dir
 C:/dev/Ankle_Injury_Detection/build/esp-idf/lock_actuator/CMakeFiles/edit_cache.dir
 C:/dev/Ankle_Injury_Detection/build/esp-idf/lock_actuator/CMakeFiles/rebuild_cache.dir

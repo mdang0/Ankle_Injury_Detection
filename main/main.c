@@ -6,14 +6,16 @@
 #include "driver/gpio.h"
 #include "driver/spi_common.h"
 #include "imu_sensor.h"
-#define BUFFER_SIZE = 256
+#define BUFFER_SIZE 256
 
 
 void app_main() {
-  imu* foot_imu = imu_sensor_create(SPI2_HOST, 21); 
-  imu* ankle_imu = imu_sensor_create(SPI2_HOST, 22);
+
+  imu *foot_imu = imu_sensor_create(32); 
+  //esp_err_t ankle_imu = imu_sensor_create(SPI2_HOST, 22);
   if (foot_imu == NULL) return;
 
+ 
   imu_data_t data = {0};
   
   while (true) {

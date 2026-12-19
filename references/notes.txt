@@ -1,2 +1,8 @@
 #On your physical PCB or breadboard, adding a 10 k$\Omega$ pull-up resistor from each CS line to 3.3 V ensures both IMUs stay cleanly deselected during the brief millisecond
 while the ESP32 boots before your imu_sensor_create() code configures the pins
+#Add LED when locking up happens
+
+Hardest part: 
+1. creating interface between every parts and structuring the files such that it reflects my vision 
+2. debugging the include path between the implementation files
+3. had to get specific intellisense settings to match idf which took a while to understand the problem
