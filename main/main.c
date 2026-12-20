@@ -23,7 +23,8 @@ void app_main() {
       printf("Gyro X: %.2f | Accel X: %.2f\n", data.gyro.x, data.accel.x);
     }
   
- 
+                                                                
+    
   vTaskDelay(pdMS_TO_TICKS(10));
   }
 }

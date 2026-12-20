@@ -31,19 +31,18 @@ struct imu_dev_t{
     uint8_t zeroed_measure;
 };
 
-// read a specific reg from data register
+// read a specific byte from data register
 static esp_err_t read_reg(spi_device_handle_t spi, uint8_t reg, uint8_t *val) {
-    uint8_t tx[2]= { (uint8_t)(reg | SPI_READ_BIT), 0x00};
-    uint8_t rx[2] = { 0 };
-    
+        
     spi_transaction_t t = {
         .length = 16,
-        .tx_buffer = tx,
-        .rx_buffer = rx,
+        .flags = SPI_TRANS_USE_TXDATA | SPI_TRANS_USE_RXDATA,
+        .tx_data = {(uint8_t)(reg | SPI_READ_BIT), 0x00},
+       
     };
     ESP_RETURN_ON_ERROR(spi_device_polling_transmit(spi, &t), "imu", "Reg read failed");
-    ESP_LOGI("imu", "reg=0x%02X | tx=[0x%02X, 0x%02X] -> rx=[0x%02X, 0x%02X]", reg, tx[0], tx[1], rx[0], rx[1]);
-    *val = rx[1];
+    ESP_LOGI("imu", "Test V2: reg=0x%02X | tx = [0x%02X, 0x%02X], [0x%02X, 0x%02X]", reg, t.tx_data[0], t.tx_data[1], t.rx_data[0], t.rx_data[1]);
+    *val = t.rx_data[1];
     return ESP_OK;
 }
 
@@ -54,7 +53,7 @@ static esp_err_t write_reg(spi_device_handle_t spi, uint8_t reg, uint8_t val) {
         .tx_buffer = tx,
     };
     return spi_device_polling_transmit(spi, &t);
-} 
+}
 
 imu *imu_sensor_create(int cs_pin){
     imu *sensor = calloc(1, sizeof(imu));
@@ -62,33 +61,42 @@ imu *imu_sensor_create(int cs_pin){
         ESP_LOGE("IMU", "OUT OF MEMORY");
         return NULL;
     }
+    
     sensor->cs_pin = (gpio_num_t)cs_pin;
     sensor->gyro_scale = 16.4f; //ADJUST IF NECESSARY (BASED ON DATASHEET)
     sensor->accel_scale = 8192.0f;
-    
-    //initialize spi interface associated with one sensor
-    spi_device_interface_config_t dev_cfg = {
-        .clock_speed_hz = 1 * 1000 * 1000, //10MHz
-        .mode = 3, //SCLK idles high and sampled on rising edge
-        .spics_io_num = sensor -> cs_pin, //Chip select pin (only one pulled LOW others HIGH)
-        .queue_size = 1, //one packet per send
-    };
-    
+
     spi_bus_config_t bus_cfg = {
-        .miso_io_num = 19,
+        .miso_io_num = 25,
         .mosi_io_num = 23,
         .sclk_io_num = 18,
         .quadwp_io_num = -1,
         .quadhd_io_num = -1,
+  
     };
-    
-    esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_DISABLED); //esp32 transfer larger chunks of data in background 
+    ESP_LOGI("imu", "SPI init: MISO=%d MOSI=%d SCLK=%d",
+         bus_cfg.miso_io_num, bus_cfg.mosi_io_num, bus_cfg.sclk_io_num);
+    esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_DISABLED);
+    ESP_LOGI("imu", "spi_bus_initialize status: %s", esp_err_to_name(err_init));
+
+
+    //esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_DISABLED); //esp32 transfer larger chunks of data in background 
     if (err_init != ESP_OK) {
-        ESP_LOGE("IMU", "spi_bus_add_device failed %s", esp_err_to_name(err_init));
+        ESP_LOGE("IMU", "spi_bus_init_device failed %s", esp_err_to_name(err_init));
         free(sensor);
         return NULL;
     };
-    //gpio_pullup_en(GPIO_NUM_19); ///debug
+
+        
+    //initialize spi interface associated with one sensor
+    spi_device_interface_config_t dev_cfg = {
+        .clock_speed_hz =  100 * 1000, //10MHz
+        .mode = 0, //SCLK idles high and sampled on rising edge
+        .spics_io_num = sensor -> cs_pin, //Chip select pin (only one pulled LOW others HIGH)
+        .queue_size = 1, //one packet per send
+    };
+    
+   
     //log errors specific to that peripheral so that multiple errors across different peripherals don't collide
     esp_err_t err_add = spi_bus_add_device(SPI3_HOST, &dev_cfg, &sensor->spi);
     if (err_add != ESP_OK) {

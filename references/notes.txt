@@ -1,6 +1,8 @@
 #On your physical PCB or breadboard, adding a 10 k$\Omega$ pull-up resistor from each CS line to 3.3 V ensures both IMUs stay cleanly deselected during the brief millisecond
 while the ESP32 boots before your imu_sensor_create() code configures the pins
 #Add LED when locking up happens
+#get bus init out of imu create should only be once
+
 
 Hardest part: 
 1. creating interface between every parts and structuring the files such that it reflects my vision 
