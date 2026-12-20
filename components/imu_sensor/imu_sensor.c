@@ -66,6 +66,12 @@ imu *imu_sensor_create(int cs_pin){
     sensor->gyro_scale = 16.4f; //ADJUST IF NECESSARY (BASED ON DATASHEET)
     sensor->accel_scale = 8192.0f;
 
+    
+    static bool is_bus_init =  false ;
+    if (is_bus_init) {
+        return ESP_OK;
+    }
+
     spi_bus_config_t bus_cfg = {
         .miso_io_num = 25,
         .mosi_io_num = 23,
@@ -74,18 +80,16 @@ imu *imu_sensor_create(int cs_pin){
         .quadhd_io_num = -1,
   
     };
-    ESP_LOGI("imu", "SPI init: MISO=%d MOSI=%d SCLK=%d",
-         bus_cfg.miso_io_num, bus_cfg.mosi_io_num, bus_cfg.sclk_io_num);
-    esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_DISABLED);
-    ESP_LOGI("imu", "spi_bus_initialize status: %s", esp_err_to_name(err_init));
-
+    esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_CH_AUTO);
 
     //esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_DISABLED); //esp32 transfer larger chunks of data in background 
     if (err_init != ESP_OK) {
         ESP_LOGE("IMU", "spi_bus_init_device failed %s", esp_err_to_name(err_init));
         free(sensor);
         return NULL;
-    };
+    } else {
+        is_bus_init = true;
+    }
 
         
     //initialize spi interface associated with one sensor
