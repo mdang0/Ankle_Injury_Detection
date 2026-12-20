@@ -9,3 +9,12 @@ date-started: 12-11-2026
 12/16: I started interfacing the imu_sensor.c to include spi communication in its initialization and connecting them together
 
 12/17-12/18: I recieved the parts for the BMI160 and wired the ESP32-32E together to test out my code. However, there are complications with either my wiring or my logic for identifying the chip select value from the BMI160. I'm still debugging this.
+
+12/19 - I was able to get the ESP32 and the BMI160 to communicate and relay the angle and acceleration. Here's what I did.
+1. I tested the software part and assigned MOSI and MISO the same pin number to see if the tx mirrors the rx, which it did.
+2. I tested with a jumper cable between MOSI and MISO at different pin numbers to see if the electrical connections were good. 
+3. I realized that I needed to solder the pins of the BMI160 together and connect the ESP32 directly through the pins with male to female wires instead of a breadboard. 
+4. I redid step 2 and found that the tx and rx mirrored each other.
+5. I finished the rest of the wiring and the BMI160 was giving out data.
+
+![Connected ESP32 with BMI160 relaying its data on terminal](image.png)
