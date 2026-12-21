@@ -3,7 +3,6 @@
 #define IMU_SENSOR_H
 
 
-#include "esp_err.h"
 
 
 // Forward declaration of the opaque structure
@@ -23,7 +22,7 @@ typedef struct {
 // Function prototypes
 
 imu* imu_sensor_create(int cs_pin); 
-esp_err_t imu_sensor_destroy(imu* sensor);
-esp_err_t imu_sensor_read(imu *sensor, imu_data_t *out_data);
+bool imu_sensor_destroy(imu* sensor);
+bool imu_sensor_read(imu *sensor, imu_data_t *out_data);
 
 #endif

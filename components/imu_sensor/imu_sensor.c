@@ -41,7 +41,6 @@ static esp_err_t read_reg(spi_device_handle_t spi, uint8_t reg, uint8_t *val) {
        
     };
     ESP_RETURN_ON_ERROR(spi_device_polling_transmit(spi, &t), "imu", "Reg read failed");
-    ESP_LOGI("imu", "Test V2: reg=0x%02X | tx = [0x%02X, 0x%02X], [0x%02X, 0x%02X]", reg, t.tx_data[0], t.tx_data[1], t.rx_data[0], t.rx_data[1]);
     *val = t.rx_data[1];
     return ESP_OK;
 }
@@ -64,32 +63,30 @@ imu *imu_sensor_create(int cs_pin){
     
     sensor->cs_pin = (gpio_num_t)cs_pin;
     sensor->gyro_scale = 16.4f; //ADJUST IF NECESSARY (BASED ON DATASHEET)
-    sensor->accel_scale = 8192.0f;
+    sensor->accel_scale = 16384.0f;
 
     
     static bool is_bus_init =  false ;
-    if (is_bus_init) {
-        return ESP_OK;
-    }
+    if (!is_bus_init) {
 
-    spi_bus_config_t bus_cfg = {
-        .miso_io_num = 25,
-        .mosi_io_num = 23,
-        .sclk_io_num = 18,
-        .quadwp_io_num = -1,
-        .quadhd_io_num = -1,
-  
-    };
-    esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_CH_AUTO);
-
-    //esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_DISABLED); //esp32 transfer larger chunks of data in background 
-    if (err_init != ESP_OK) {
-        ESP_LOGE("IMU", "spi_bus_init_device failed %s", esp_err_to_name(err_init));
-        free(sensor);
-        return NULL;
-    } else {
-        is_bus_init = true;
-    }
+        spi_bus_config_t bus_cfg = {
+            .miso_io_num = 25,
+            .mosi_io_num = 23,
+            .sclk_io_num = 18,
+            .quadwp_io_num = -1,
+            .quadhd_io_num = -1,
+    
+        };
+        esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_CH_AUTO);
+        //esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_DISABLED); //esp32 transfer larger chunks of data in background 
+        if (err_init != ESP_OK) {
+            ESP_LOGE("IMU", "spi_bus_init_device failed %s", esp_err_to_name(err_init));
+            free(sensor);
+            return NULL;
+        } else {
+            is_bus_init = true;
+        }
+    }  
 
         
     //initialize spi interface associated with one sensor
@@ -121,7 +118,7 @@ imu *imu_sensor_create(int cs_pin){
         spi_bus_remove_device(sensor->spi);
         free(sensor);
         return NULL;
-    };
+    }; 
 
     // Wake up gyro and accelerometer from suspend into normal mode
     write_reg(sensor->spi, REG_CMD, CMD_ACC_NORMAL);
@@ -136,19 +133,25 @@ imu *imu_sensor_create(int cs_pin){
 
 //free memory to prevent leaks and undefined behavior
 // Remove sensor from bus -> free 
-esp_err_t imu_sensor_destroy(imu *sensor){
-    if (sensor == NULL) return ESP_OK; //safe and free(NULL)
+bool imu_sensor_destroy(imu *sensor){
+    if (sensor == NULL) return true; //safe and free(NULL)
 
     if (sensor->spi != NULL) {
         esp_err_t err = spi_bus_remove_device(sensor->spi);
-        if (err != ESP_OK) return err;
+        if (err != ESP_OK) {
+            ESP_LOGE("imu", "SPI remove failed on CS %d: %s", sensor->cs_pin, esp_err_to_name(err));
+            return false;
+        }
     }
     free(sensor);
-    return ESP_OK;
+    return true;
 };
 
-esp_err_t imu_sensor_read(imu* sensor, imu_data_t *out_data) {
-    ESP_RETURN_ON_FALSE(sensor != NULL && out_data != NULL, ESP_ERR_INVALID_ARG, "imu", "invalid argument");
+bool imu_sensor_read(imu* sensor, imu_data_t *out_data) {
+    if (sensor == NULL || out_data == NULL) {
+        ESP_LOGE("imu", "invalid argument");
+        return false;
+    }
     
     // 1 address byte (0x0C | 0x80 = 0x8C) + 12 data bytes (6 gyro, 6 acc)
     uint8_t tx_buf[13] = { REG_DATA_START | SPI_READ_BIT };
@@ -161,7 +164,11 @@ esp_err_t imu_sensor_read(imu* sensor, imu_data_t *out_data) {
         .rx_buffer = rx_buf,
     };
 
-    ESP_RETURN_ON_ERROR(spi_device_polling_transmit(sensor->spi, &trans), "imu", "SPI burst read failed");
+    esp_err_t err = (spi_device_polling_transmit(sensor->spi, &trans));
+    if (err != ESP_OK){
+        ESP_LOGE("imu", "SPI burst read failed");
+        return false;
+    }
 
     // BMI160 is Little Endian: LSB first MSB second
     // Gyro: 0x0C...0x11 -> rx_buf[1..6]
@@ -174,14 +181,14 @@ esp_err_t imu_sensor_read(imu* sensor, imu_data_t *out_data) {
     int16_t raw_ay = (int16_t)((rx_buf[10]) << 8 | rx_buf[9]);
     int16_t raw_az = (int16_t)((rx_buf[12]) << 8 | rx_buf[11]);
 
-    out_data ->gyro.x = raw_gx / sensor->gyro_scale;
-    out_data ->gyro.y = raw_gy / sensor->gyro_scale;
-    out_data ->gyro.z = raw_gz / sensor->gyro_scale;
+    out_data ->gyro.x = (float)raw_gx / sensor->gyro_scale;
+    out_data ->gyro.y = (float)raw_gy / sensor->gyro_scale;
+    out_data ->gyro.z = (float)raw_gz / sensor->gyro_scale;
 
-    out_data->accel.x = raw_ax / sensor->accel_scale;
-    out_data->accel.y = raw_ay / sensor->accel_scale;
-    out_data->accel.z = raw_az / sensor->accel_scale;
-    return ESP_OK;
+    out_data->accel.x = (float)raw_ax / sensor->accel_scale;
+    out_data->accel.y = (float)raw_ay / sensor->accel_scale;
+    out_data->accel.z = (float)raw_az / sensor->accel_scale;
+    return true;
 };
 
 

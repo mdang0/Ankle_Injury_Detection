@@ -18,3 +18,6 @@ date-started: 12-11-2026
 5. I finished the rest of the wiring and the BMI160 was giving out data.
 
 ![Connected ESP32 with BMI160 relaying its data on terminal](image.png)
+
+12/20 - connected two BMI160 with an ESP32 by daisy-chaining the SPI bus connection pins and assigning new pins for the chip select and added new kinematic functions
+![two BMI160s with a ESP32 relaying data from both IMUs](image-1.png)

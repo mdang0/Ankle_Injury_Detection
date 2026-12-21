@@ -4,6 +4,22 @@
 #include <stdio.h>
 #include <math.h>
 #include "kinematics.h"
+#include "imu_sensor.h"
+
+
+typedef struct {
+    float q0, q1, q2, q3; //Current 3D orientation (init to 1, 0, 0, 0)
+    float beta;
+} filter_state_t;
+
+struct ankle_tracker_s {
+    filter_state_t *shin_state;
+    filter_state_t *foot_state;
+    float offset_q[4]; //neutral standing pose offset [w,x,y,z]
+    bool is_calibrated;
+};
+
+
 
 float calc_acc(float ax, float ay, float az) {
     float total_ag = sqrtf((ax * ax )+ (ay * ay) + (az * az));
@@ -12,6 +28,6 @@ float calc_acc(float ax, float ay, float az) {
     return linear_ag * 9.80665f;
 }
 
-float calc_real_angle(float gx1, float gy1, float gz1, float gx2, float gy2, float gz2) {
+float calc_real_angle(shin_state, shin, foot_state, foot) {
     
 }
