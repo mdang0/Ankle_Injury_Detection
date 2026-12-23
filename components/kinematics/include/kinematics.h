@@ -16,7 +16,7 @@ ankle_tracker tracker_create(float beta);
 void tracker_destroy(ankle_tracker tracker);
 void tracker_calibrate_neutral(ankle_tracker tracker);
 
-void tracker_update (
+bool tracker_update (
     ankle_tracker tracker,
     const imu_data_t *shin,
     const imu_data_t *foot,

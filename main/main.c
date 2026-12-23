@@ -8,7 +8,8 @@
 #include "imu_sensor.h"
 #include "kinematics.h"
 #define BUFFER_SIZE 256
-
+#define SAMPLE_RATE_HZ 200
+#define SAMPLE_PERIOD_S (1.0f / (float)SAMPLE_RATE_HZ) //5ms
 
 void app_main() {
 
@@ -21,22 +22,48 @@ void app_main() {
   ESP_LOGE("foot", "not null");
   if (shin_imu == NULL) return;
   ESP_LOGE("shin", "not null");
+
+  ankle_tracker tracker = tracker_create(0.05);
+  if (tracker == NULL) {
+    ESP_LOGE("tracker", "failed to initialize");
+  }
+
   imu_data_t shin = {0};
   imu_data_t foot = {0};
-  
-  while (true) {
-    if (imu_sensor_read(foot_imu, &foot)) {
-    printf("F Gyro Z: %f, F Acc Z: %f\n", foot.gyro.z, foot.accel.z);
-    }
-  
-    if (imu_sensor_read(shin_imu, &shin)) {
-    printf("S Gyro Z: %f, S Acc Z: %f", shin.gyro.z, shin.accel.z);
+  ankle_angles_t angles = {0};
 
+  TickType_t lastWake = xTaskGetTickCount();
+  const TickType_t delayTick = pdMS_TO_TICKS(1000 / SAMPLE_RATE_HZ);
+
+  //Warm Up Phase : Madgwick Filter converge on gravity
+  ESP_LOGE("tracker", "STAND STILL IN NEUTRAL STANCE... SETTLING FILTERS...");
+  for (int i = 0; i < (SAMPLE_RATE_HZ * 3) / 2; i++){
+    if (imu_sensor_read(shin_imu, &shin) && imu_sensor_read(foot_imu, &foot)) {
+      tracker_update(tracker, &shin, &foot, SAMPLE_PERIOD_S, &angles);
     }
+    vTaskDelayUntil(&lastWake, delayTick);
+  }
+
+  // Lock in neutral standing mounting offset (offset_q)
+  if (tracker_calibrate(tracker)){
+    ESP_LOGE("tracker", "Calibration complete! Tracking ankle angles");
+  }
+  // Real-time tracking loop
+  int printCounter = 0;
+  while (true) {
+    if (imu_sensor_read(foot_imu, &foot) && imu_sensor_read(shin_imu, &shin)) {
+      if (tracker_update(tracker, &shin, &foot, SAMPLE_PERIOD_S, &angles)){
+
+        if (printCounter >= 10){
+          printCounter = 0;
+          printf("Roll: %6.2f deg | Pitch: %6.2f deg | Yaw: %6.2f deg\n", 
+          angles.roll, angles.pitch, angles.yaw);
+        }
+      }
   
                                                                 
     
-  vTaskDelay(pdMS_TO_TICKS(100));
+  vTaskDelayUntil(&lastWake, delayTick);
   }
 }
 
