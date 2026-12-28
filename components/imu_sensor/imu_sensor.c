@@ -3,6 +3,7 @@
 #include "imu_sensor.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include <math.h>
 #include <string.h>
 #include "driver/gpio.h"
 #include "driver/spi_master.h"
@@ -20,6 +21,7 @@
 #define CHIP_ID_VAL 0xD1
 #define CMD_ACC_NORMAL 0x11 //value
 #define CMD_GYR_NORMAL 0x15 // value
+#define GYRO_BIAS_SAMPLE 100
 
 
 //define actual structures in headers
@@ -28,7 +30,7 @@ struct imu_dev_t{
     spi_device_handle_t spi; 
     float gyro_scale;
     float accel_scale;
-    uint8_t zeroed_measure;
+    vec3_t gyro_bias;
 };
 
 // read a specific byte from data register
@@ -54,7 +56,8 @@ static esp_err_t write_reg(spi_device_handle_t spi, uint8_t reg, uint8_t val) {
     return spi_device_polling_transmit(spi, &t);
 }
 
-imu *imu_sensor_create(int cs_pin){
+static bool is_bus_init[SOC_SPI_PERIPH_NUM] = {false};
+imu *imu_sensor_create(int host, int cs_pin) {
     imu *sensor = calloc(1, sizeof(imu));
     if (sensor == NULL) {
         ESP_LOGE("IMU", "OUT OF MEMORY");
@@ -66,25 +69,38 @@ imu *imu_sensor_create(int cs_pin){
     sensor->accel_scale = 16384.0f;
 
     
-    static bool is_bus_init =  false ;
-    if (!is_bus_init) {
+    if (host < 0 || host >= SOC_SPI_PERIPH_NUM) {
+        ESP_LOGE("host", "invalid host selection");
+        return NULL;
+    }
+    if (!is_bus_init[host]) {
 
         spi_bus_config_t bus_cfg = {
-            .miso_io_num = 25,
-            .mosi_io_num = 23,
-            .sclk_io_num = 18,
             .quadwp_io_num = -1,
             .quadhd_io_num = -1,
     
         };
-        esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_CH_AUTO);
-        //esp_err_t err_init = spi_bus_initialize(SPI3_HOST, &bus_cfg, SPI_DMA_DISABLED); //esp32 transfer larger chunks of data in background 
+        if (host == SPI3_HOST){
+            bus_cfg.miso_io_num = 25;
+            bus_cfg.mosi_io_num = 23;
+            bus_cfg.sclk_io_num = 18;
+        } else if (host == SPI2_HOST) {
+            bus_cfg.miso_io_num = 26;
+            bus_cfg.mosi_io_num = 13;
+            bus_cfg.sclk_io_num = 14;
+        } else {
+            ESP_LOGE("imu", "host selection not valid");
+            return NULL;
+        }
+        esp_err_t err_init = spi_bus_initialize(host, &bus_cfg, SPI_DMA_CH_AUTO);
+        
+
         if (err_init != ESP_OK) {
             ESP_LOGE("IMU", "spi_bus_init_device failed %s", esp_err_to_name(err_init));
             free(sensor);
             return NULL;
         } else {
-            is_bus_init = true;
+                is_bus_init[host] = true;
         }
     }  
 
@@ -99,7 +115,7 @@ imu *imu_sensor_create(int cs_pin){
     
    
     //log errors specific to that peripheral so that multiple errors across different peripherals don't collide
-    esp_err_t err_add = spi_bus_add_device(SPI3_HOST, &dev_cfg, &sensor->spi);
+    esp_err_t err_add = spi_bus_add_device(host, &dev_cfg, &sensor->spi);
     if (err_add != ESP_OK) {
         ESP_LOGE("IMU", "spi_bus_add_device failed %s", esp_err_to_name(err_add));
         free(sensor);
@@ -126,7 +142,24 @@ imu *imu_sensor_create(int cs_pin){
     write_reg(sensor->spi, REG_CMD, CMD_GYR_NORMAL);
     vTaskDelay(pdMS_TO_TICKS(85)); //gyro startup ~80ms
 
-    sensor->zeroed_measure = 0;
+    // Measure stationary zero-rate gyroscope bias
+    float sum_gx = 0.0f, sum_gy = 0.0f, sum_gz = 0.0f;
+    int valid_samples = 0;
+    imu_data_t sample = { 0 };
+    for (int i = 0; i < GYRO_BIAS_SAMPLE; i++){
+        if (imu_sensor_read(sensor, &sample)) {
+            sum_gx += sample.gyro.x;
+            sum_gy += sample.gyro.y;
+            sum_gz += sample.gyro.z;
+            valid_samples ++;
+        }
+        vTaskDelay(pdMS_TO_TICKS(5));
+    }
+    if (valid_samples > 0){
+        sensor->gyro_bias.x = sum_gx / (float)valid_samples;
+        sensor->gyro_bias.y = sum_gy / (float)valid_samples;
+        sensor->gyro_bias.z = sum_gz / (float)valid_samples;
+    }
     return sensor;
 };
 
@@ -181,9 +214,11 @@ bool imu_sensor_read(imu* sensor, imu_data_t *out_data) {
     int16_t raw_ay = (int16_t)((rx_buf[10]) << 8 | rx_buf[9]);
     int16_t raw_az = (int16_t)((rx_buf[12]) << 8 | rx_buf[11]);
 
-    out_data ->gyro.x = (float)raw_gx / sensor->gyro_scale;
-    out_data ->gyro.y = (float)raw_gy / sensor->gyro_scale;
-    out_data ->gyro.z = (float)raw_gz / sensor->gyro_scale;
+
+    const float DEG_TO_RAD = M_PI / 180.0f;
+    out_data ->gyro.x = ((float)raw_gx / sensor->gyro_scale * DEG_TO_RAD) - sensor->gyro_bias.x;
+    out_data ->gyro.y = ((float)raw_gy / sensor->gyro_scale * DEG_TO_RAD) - sensor->gyro_bias.y ;
+    out_data ->gyro.z = ((float)raw_gz / sensor->gyro_scale * DEG_TO_RAD) - sensor->gyro_bias.z;
 
     out_data->accel.x = (float)raw_ax / sensor->accel_scale;
     out_data->accel.y = (float)raw_ay / sensor->accel_scale;

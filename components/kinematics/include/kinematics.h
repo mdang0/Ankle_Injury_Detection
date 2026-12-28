@@ -14,7 +14,8 @@ typedef struct ankle_tracker_t *ankle_tracker;
 
 ankle_tracker tracker_create(float beta);
 void tracker_destroy(ankle_tracker tracker);
-void tracker_calibrate_neutral(ankle_tracker tracker);
+bool tracker_calibrate(ankle_tracker tracker);
+void tracker_set_beta(ankle_tracker tracker, float beta);
 
 bool tracker_update (
     ankle_tracker tracker,

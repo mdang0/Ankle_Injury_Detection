@@ -1,4 +1,4 @@
-
+// IMU_SENSOR.H
 #ifndef IMU_SENSOR_H
 #define IMU_SENSOR_H
 
@@ -21,7 +21,7 @@ typedef struct {
 
 // Function prototypes
 
-imu* imu_sensor_create(int cs_pin); 
+imu* imu_sensor_create(int host, int cs_pin); 
 bool imu_sensor_destroy(imu* sensor);
 bool imu_sensor_read(imu *sensor, imu_data_t *out_data);
 

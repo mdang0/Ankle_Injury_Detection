@@ -110,18 +110,11 @@ static void madgwick_update(madgwick_t *f, float dt, const vec3_t *gyro, const v
 
 // --- Public Header Implementation ---
 
-float calc_acc(float ax, float ay, float az) {
-    float total_ag = sqrtf((ax * ax )+ (ay * ay) + (az * az));
-    float linear_ag = total_ag - 1.0f; //ignore the constant gravity the IMU uses
-
-    return linear_ag * 9.80665f;
-}
-
 ankle_tracker tracker_create(float beta) {
     
     if (!isfinite(beta) || beta <= 0.0f) return NULL;
 
-    ankle_tracker tracker = calloc(1, sizeof(ankle_tracker));
+    ankle_tracker tracker = calloc(1, sizeof(*tracker));
     if (!tracker) return NULL;
 
     tracker->shin_state.beta = beta;
@@ -151,6 +144,11 @@ bool tracker_calibrate(ankle_tracker tracker) {
     return true;
 }
 
+void tracker_set_beta(ankle_tracker tracker, float beta){
+    if (tracker == NULL || !isfinite(beta) || beta <= 0.0f) return;
+    tracker->shin_state.beta = beta;
+    tracker->foot_state.beta = beta;
+}
 bool tracker_update(ankle_tracker tracker, const imu_data_t *shin,
     const imu_data_t *foot, float dt, ankle_angles_t *out_angles) {
 
