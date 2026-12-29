@@ -72,10 +72,12 @@ static void madgwick_update(madgwick_t *f, float dt, const vec3_t *gyro, const v
     float qDot3 = 0.5f * ( q0 * gy - q1 * gz + q3 * gx);
     float qDot4 = 0.5f * ( q0 * gz + q1 * gy - q2 * gx);
 
-    // Normalize the acceleration to find direction of gravity
-    float accNorm = sqrtf(ax * ax + ay * ay + az * az);
-    if (accNorm > 0.0f) {
-        float inv_acc = 1.0f / accNorm;
+    // Normalize the acceleration to find direction of gravity 
+    // Check if gravity is valid to avoid spikes in gravity after landing
+    float accel_norm = sqrtf(ax * ax + ay*ay + az*az);
+    bool valid_gravity = (accel_norm > 0.8f && accel_norm < 1.2f);
+    if (valid_gravity && accel_norm > 0.0f){
+        float inv_acc = 1.0f / accel_norm;
         ax *= inv_acc, ay *= inv_acc, az *= inv_acc;
     }
     

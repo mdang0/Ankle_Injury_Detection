@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include <math.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/i2c_master.h"
@@ -7,9 +8,11 @@
 #include "driver/spi_common.h"
 #include "imu_sensor.h"
 #include "kinematics.h"
+#include "lock_actuator.h"
 #define BUFFER_SIZE 256
 #define SAMPLE_RATE_HZ 200
 #define SAMPLE_PERIOD_S (1.0f / (float)SAMPLE_RATE_HZ) //5ms
+#define INVERSION_THRESH_DEG 15.0f
 
 void app_main() {
 
@@ -22,10 +25,14 @@ void app_main() {
   ESP_LOGE("foot", "not null");
   if (shin_imu == NULL) return;
   ESP_LOGE("shin", "not null");
-
+  
   ankle_tracker tracker = tracker_create(10.0f);
   if (tracker == NULL) {
     ESP_LOGE("tracker", "failed to initialize");
+  }
+  status_led_t led = status_led_create(33);
+  if (led == NULL) {
+    ESP_LOGE("led", "failed to init");
   }
 
   imu_data_t shin = {0};
@@ -34,7 +41,7 @@ void app_main() {
 
   TickType_t lastWake = xTaskGetTickCount();
   const TickType_t delayTick = pdMS_TO_TICKS(1000 / SAMPLE_RATE_HZ);
-  ESP_LOGE("time", "DELAY: %d", 1000 / SAMPLE_RATE_HZ);
+  
   
   
   //Warm Up Phase : Madgwick Filter converge on gravity
@@ -42,13 +49,6 @@ void app_main() {
   for (int i = 0; i < (SAMPLE_RATE_HZ * 3) / 2; i++){
     if (imu_sensor_read(shin_imu, &shin) && imu_sensor_read(foot_imu, &foot)) {
       tracker_update(tracker, &shin, &foot, SAMPLE_PERIOD_S, &angles);
-      if (i % 20 == 0) { // Print every 20th sample (~10 Hz) so UART doesn't bottleneck the loop
-        ESP_LOGI("calib", "SHIN g:(%.3f, %.3f, %.3f) a:(%.2f, %.2f, %.2f) | FOOT g:(%.3f, %.3f, %.3f) a:(%.2f, %.2f, %.2f)",
-                 shin.gyro.x, shin.gyro.y, shin.gyro.z,
-                 shin.accel.x, shin.accel.y, shin.accel.z,
-                 foot.gyro.x, foot.gyro.y, foot.gyro.z,
-                 foot.accel.x, foot.accel.y, foot.accel.z);
-    }
     vTaskDelayUntil(&lastWake, delayTick);
   }
 }
@@ -69,6 +69,9 @@ void app_main() {
           ESP_LOGE("ankle", "Roll: %6.2f deg | Pitch: %6.2f deg | Yaw: %6.2f deg\n", 
           angles.roll, angles.pitch, angles.yaw);
         }
+
+        bool threshold_reached = (fabsf(angles.roll) >= INVERSION_THRESH_DEG);
+        status_led_set(led, threshold_reached);
       }
     }
                                                             
