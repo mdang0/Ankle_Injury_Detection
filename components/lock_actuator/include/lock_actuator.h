@@ -5,6 +5,7 @@
 #include <stdlib.h>
 
 typedef struct status_led *status_led_t;
+typedef struct detector *detector_t;
 
 status_led_t status_led_create(int gpio_pin);
 void status_led_set(status_led_t led, bool on);

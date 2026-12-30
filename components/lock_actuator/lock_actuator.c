@@ -8,6 +8,7 @@ struct status_led {
     gpio_num_t pin;
 };
 
+
 status_led_t status_led_create(int gpio_pin) {
     if (!GPIO_IS_VALID_OUTPUT_GPIO(gpio_pin)) return NULL;
 

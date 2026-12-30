@@ -22,11 +22,14 @@ date-started: 12-11-2026
 12/20 - connected two BMI160 with an ESP32 by daisy-chaining the SPI bus connection pins and assigning new pins for the chip select and added new kinematic functions
 ![two BMI160s with a ESP32 relaying data from both IMUs](image-1.png)
 
-12/21 - 12/23 - I've been working on writing the kinematics logic that would allow the IMU's to interpret the angles that the ankle is experiencing with roll, pitch, and yaw. I finally worked out the first version of this code and integrated with main. Now, it's time to test
+12/21 - 12/23 - I've been working on writing the kinematics logic that would allow the IMU's to interpret the angles that the ankle is experiencing with roll, pitch, and yaw. I finally worked out the first version of this code and integrated with main. Now, it's time to test.
+Also I should mention I changed the configuration of the wiring of my components. Instead of daisy-chaining, I'm using the two SPI bus config on the ESP32 for each BMI160 sensor to reduce costs and increase speed.
 
 12/24 - Update: the roll, pitch and yaw are being recorded now. However, I am faced with a problem of having these measurements continuously increasing rather than just staying at zero after calibration. 
 ![Error with increasing deg of roll, ptch, and yaw](image-2.png)
 
 12/28 - Update: The roll, pitch, and yaw are now within +- 3 degrees of the calibrated 0 degrees. In order to find out the issue, I put a log statement in the terminal that printed to individual shin and foot sensor readings to make sure it wasn't the hardware issue. After seeing it was fine, I fine tuned the madgwick filter during calibration with a higher beta value so that the sensors can make larger jumps to the correct orientation faster. Then, I had to create a new function that set a new beta that is smaller to maintain the current orientation. 
-
 ![New data readings](image-3.png)
+
+I also added led indicator logic that would light up if the roll angle passed a certain threshold
+

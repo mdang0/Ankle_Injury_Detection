@@ -3,8 +3,36 @@ while the ESP32 boots before your imu_sensor_create() code configures the pins
 #Add LED when locking up happens
 #get bus init out of imu create should only be once
 
+IOT DESIGN
+It makes sense if you use it for something that only works with data across many sessions or many people. If the cloud just mirrors what the phone already shows, it adds nothing. Here's where it would genuinely help:
+
+1. Trends over time (strongest for one person)
+
+Risky inversions per game across a season: are you getting more of them as the season wears on?
+Fatigue patterns: do near-rolls pile up in the 4th quarter? That's a real, useful insight.
+Rehab tracking: after a sprain, show the ankle's control improving week by week. That's something you could share with a physical therapist or athletic trainer.
+
+2. Athletic trainer dashboard (strongest for a team)
+
+A trainer on the bench sees which players had near-sprain events and flags someone to check, or to sub out when their ankle is getting sloppy late in the game.
+This is the one case where near-live data actually matters, because someone off the court is watching. It's also the clearest "why does this need to be connected" story for a demo or pitch.
+
+3. Better detection for everyone
+
+Collect labeled events (detections plus "was this a real roll?" feedback) from many users to retrain the classifier.
+Push new thresholds or models back to every brace over-the-air (OTA). The ESP32 supports OTA firmware updates over WiFi.
+This is how real wearable companies improve their algorithms, and it ties directly to the false-positive problem.
+
+How to build it:
+
+Brace → phone over BLE after each session: event list, peak velocities, timestamps (small summaries, not raw data).
+Phone → cloud: Firebase or Supabase, both with free tiers and easy auth.
+Dashboard: a simple web page with per-player charts and session history.
+OTA: when the brace is docked and charging, the ESP32 uses WiFi to check for new firmware or threshold
 
 Hardest part: 
 1. creating interface between every parts and structuring the files such that it reflects my vision 
 2. debugging the include path between the implementation files
 3. had to get specific intellisense settings to match idf which took a while to understand the problem
+4. took time to understand the calibration of the IMU sensors so that it would be 0 deg on start
+

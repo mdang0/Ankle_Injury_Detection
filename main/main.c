@@ -9,7 +9,7 @@
 #include "imu_sensor.h"
 #include "kinematics.h"
 #include "lock_actuator.h"
-#define BUFFER_SIZE 256
+
 #define SAMPLE_RATE_HZ 200
 #define SAMPLE_PERIOD_S (1.0f / (float)SAMPLE_RATE_HZ) //5ms
 #define INVERSION_THRESH_DEG 15.0f
@@ -18,7 +18,7 @@ void app_main() {
 
   imu *foot_imu = imu_sensor_create(SPI3_HOST, 32); 
   ESP_LOGE("foot", "passed");
-  imu *shin_imu = imu_sensor_create(SPI2_HOST, 5);
+  imu *shin_imu = imu_sensor_create(SPI3_HOST, 5);
   ESP_LOGE("shin", "passed");
 
   if (foot_imu == NULL) return;
