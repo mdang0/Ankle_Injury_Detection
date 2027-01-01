@@ -8,6 +8,9 @@ typedef struct {
     float roll;
     float pitch;
     float yaw;
+    float roll_vel;
+    float pitch_vel;
+    bool threshold_reached;
 } ankle_angles_t;
 
 typedef struct ankle_tracker_t *ankle_tracker;

@@ -33,3 +33,4 @@ Also I should mention I changed the configuration of the wiring of my components
 
 I also added led indicator logic that would light up if the roll angle passed a certain threshold
 
+12-30: I was thinking of using a rachet and pawl mechanism with a dampener in the beginning to slow down the ankle sprain from happening. However, I didn't account for the noise and the residual whiplash the ankle will experience. 

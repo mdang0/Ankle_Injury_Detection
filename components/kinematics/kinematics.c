@@ -16,13 +16,25 @@ typedef struct {
     float beta;
 } madgwick_t;
 
+
 struct ankle_tracker_t {
     madgwick_t shin_state;
     madgwick_t foot_state;
     quat_t offset_q; //neutral standing pose offset [w,x,y,z]
     bool is_calibrated;
+
+    //velocity state variables
+    bool first_sample;
+    float prev_roll;
+    float prev_pitch;
+    float filtered_roll_vel;
+    float filtered_pitch_vel;
 };
 #define RAD_TO_DEG 57.295779513082320876f
+#define HARD_ROLL_THRESH_DEG 25.0f
+#define EARLY_ROLL_THRESH_DEG 15.0f
+#define ROLL_VEL_THRESH_DPS 100.0f
+#define VEL_EMA_ALPHA 0.4f
 
 // Verify all 6 sensor floats are real numbers (SAFETY)
 static inline bool imu_data_is_finite(const imu_data_t *d) {
@@ -79,6 +91,8 @@ static void madgwick_update(madgwick_t *f, float dt, const vec3_t *gyro, const v
     if (valid_gravity && accel_norm > 0.0f){
         float inv_acc = 1.0f / accel_norm;
         ax *= inv_acc, ay *= inv_acc, az *= inv_acc;
+    } else {
+        return;
     }
     
     // Helper variable to help with computing gradient descent drift correction
@@ -142,6 +156,9 @@ bool tracker_calibrate(ankle_tracker tracker) {
     quat_t q_shin_inv = quat_conjugate(tracker->shin_state.q);
     tracker->offset_q = quat_normalize(quat_multiply(q_shin_inv, tracker->foot_state.q));
     tracker->is_calibrated = true;
+    tracker->first_sample = true;
+    tracker->filtered_roll_vel = 0.0f;
+    tracker->filtered_pitch_vel = 0.0f;
 
     return true;
 }
@@ -187,5 +204,36 @@ bool tracker_update(ankle_tracker tracker, const imu_data_t *shin,
         out_angles->pitch = pitch;
         out_angles->yaw = yaw;
 
+        if (!tracker->is_calibrated) {
+            out_angles->roll = 0.0f;
+            out_angles->pitch = 0.0f;
+            out_angles->threshold_reached = false;
+        }
+        
+        if (tracker->first_sample){
+            tracker->prev_roll = out_angles->roll;
+            tracker->prev_pitch = out_angles->pitch;
+            tracker->filtered_roll_vel = 0.0f;
+            tracker->filtered_pitch_vel = 0.0f;
+            tracker->first_sample = false; 
+        } else {
+            float raw_rvel= (out_angles->roll - tracker->prev_roll) / dt;
+            float raw_pvel = (out_angles->pitch - tracker->prev_pitch) / dt;
+            tracker->filtered_roll_vel = (VEL_EMA_ALPHA * raw_rvel) + ((1.0f-VEL_EMA_ALPHA) * tracker->filtered_roll_vel);
+            tracker->filtered_roll_vel = (VEL_EMA_ALPHA * raw_rvel) + ((1.0f-VEL_EMA_ALPHA) * tracker->filtered_roll_vel);
+
+            tracker->prev_roll = out_angles->roll;
+            tracker->prev_pitch = out_angles->pitch;
+        }
+        out_angles->roll_vel = tracker->filtered_roll_vel;
+        out_angles->pitch_vel = tracker->filtered_pitch_vel;
+
+        // Evaluate combined angle + velocity threshold
+        float abs_roll = fabsf(out_angles->roll);
+        float abs_rvel = fabsf(out_angles->pitch);
+
+        out_angles->threshold_reached = (abs_roll >= HARD_ROLL_THRESH_DEG) || 
+        (abs_roll >= EARLY_ROLL_THRESH_DEG && abs_rvel >= ROLL_VEL_THRESH_DPS);
+        
         return true;
     }

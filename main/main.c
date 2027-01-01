@@ -66,12 +66,11 @@ void app_main() {
 
         if (++printCounter >= 10){
           printCounter = 0;
-          ESP_LOGE("ankle", "Roll: %6.2f deg | Pitch: %6.2f deg | Yaw: %6.2f deg\n", 
-          angles.roll, angles.pitch, angles.yaw);
+          ESP_LOGE("ankle", "Roll: %6.2f deg (%6.1f dps) | Pitch: %6.2f deg | Yaw: %6.2f deg\n", 
+          angles.roll, angles.roll_vel, angles.pitch, angles.yaw);
         }
 
-        bool threshold_reached = (fabsf(angles.roll) >= INVERSION_THRESH_DEG);
-        status_led_set(led, threshold_reached);
+        status_led_set(led, angles.threshold_reached);
       }
     }
                                                             

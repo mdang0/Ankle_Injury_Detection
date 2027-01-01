@@ -2,13 +2,21 @@
 
 #include "lock_actuator.h"
 #include "driver/gpio.h"
+#include "driver/ledc.h"
+#include "esp_log.h"
+#include "esp_timer.h"
 #include <stdlib.h>
 
 struct status_led {
     gpio_num_t pin;
 };
 
-
+#define SOL_PWM_FREQ_HZ     20000 // 20 kHz is above human hearing and doesn't whine during PWM hold
+#define SOL_PWM_RES         LEDC_TIMER_10_BIT
+#define SOL_PWM_MAX_DUTY    ((1<<10) - 1) //1023
+#define SOL_LEDC_TIMER      LEDC_TIMER_0
+f
+#
 status_led_t status_led_create(int gpio_pin) {
     if (!GPIO_IS_VALID_OUTPUT_GPIO(gpio_pin)) return NULL;
 
